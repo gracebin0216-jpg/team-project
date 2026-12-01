@@ -84,28 +84,100 @@ const restaurants = {
   ]
 };
 
+// ❤️ localStorage 찜 목록 관리
+const FAVORITES_KEY = 'campus_hankki_favorites';
+let currentItems = [];
+let currentTitle = '';
+let currentIsRandom = false;
+
+function getFavorites() {
+  try {
+    return JSON.parse(localStorage.getItem(FAVORITES_KEY)) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveFavorites(list) {
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify(list));
+  updateFavoriteBtnCount();
+}
+
+function isFavorite(name) {
+  return getFavorites().includes(name);
+}
+
+function toggleFavorite(name) {
+  let favs = getFavorites();
+  if (favs.includes(name)) {
+    favs = favs.filter(item => item !== name);
+  } else {
+    favs.push(name);
+  }
+  saveFavorites(favs);
+
+  // 현재 '내 찜 목록' 화면을 보고 있다면 목록을 즉시 갱신
+  if (currentTitle.startsWith('❤️ 내 찜 목록')) {
+    showFavorites();
+  } else {
+    renderRestaurants(currentItems, currentTitle, currentIsRandom);
+  }
+}
+
+function updateFavoriteBtnCount() {
+  const favBtn = document.getElementById('favorite-list-btn');
+  if (favBtn) {
+    const count = getFavorites().length;
+    favBtn.innerText = `❤️ 내 찜 목록 (${count})`;
+  }
+}
+
+function showFavorites() {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  const favNames = getFavorites();
+  const allPlaces = Object.values(restaurants).flat();
+  const favPlaces = allPlaces.filter(place => favNames.includes(place.name));
+  renderRestaurants(favPlaces, `❤️ 내 찜 목록 (${favPlaces.length}곳)`);
+}
+
 function renderRestaurants(items, title, isRandom = false) {
+  currentItems = items;
+  currentTitle = title;
+  currentIsRandom = isRandom;
+
   const container = document.getElementById('restaurant-list');
   const titleElem = document.getElementById('section-title');
   titleElem.innerText = title;
 
   if (!items || items.length === 0) {
-    container.innerHTML = `<p style="padding: 20px; color: #888;">검색 결과가 없습니다.</p>`;
+    const emptyMsg = title.startsWith('❤️ 내 찜 목록')
+      ? '아직 찜한 식당이 없습니다. 식당 카드의 ♡ 버튼을 눌러 찜해 보세요!'
+      : '검색 결과가 없습니다.';
+    container.innerHTML = `<p style="padding: 20px; color: #888;">${emptyMsg}</p>`;
     return;
   }
 
-  container.innerHTML = items.map(item => `
-    <div class="place-card" style="${isRandom ? 'border: 2px solid #ff6b35; background-color: #fff9f5; box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);' : ''}">
-      ${isRandom ? `<div style="color: #ff6b35; font-weight: bold; font-size: 0.85em; margin-bottom: 6px;">🎉 오늘의 운명 메뉴 당첨!</div>` : ''}
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3>${item.name}</h3>
-        ${item.rating ? `<span style="color: #ff9800; font-weight: bold;">★ ${item.rating}</span>` : ''}
+  container.innerHTML = items.map(item => {
+    const liked = isFavorite(item.name);
+    const safeName = item.name.replace(/'/g, "\\'");
+    return `
+      <div class="place-card" style="${isRandom ? 'border: 2px solid #ff6b35; background-color: #fff9f5; box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);' : ''}">
+        ${isRandom ? `<div style="color: #ff6b35; font-weight: bold; font-size: 0.85em; margin-bottom: 6px;">🎉 오늘의 운명 메뉴 당첨!</div>` : ''}
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <h3 style="margin: 0;">${item.name}</h3>
+          <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+            ${item.rating ? `<span style="color: #ff9800; font-weight: bold;">★ ${item.rating}</span>` : ''}
+            <button type="button" onclick="toggleFavorite('${safeName}')" title="찜하기" style="background: none; border: none; font-size: 1.3em; cursor: pointer; color: ${liked ? '#e63946' : '#bbb'}; padding: 0 2px; line-height: 1;">
+              ${liked ? '♥' : '♡'}
+            </button>
+          </div>
+        </div>
+        <p>${item.desc}</p>
+        ${item.comment ? `<p style="font-size: 0.9em; color: #555; margin-top: 6px;">💬 "${item.comment}"</p>` : ''}
+        ${item.tag ? `<span class="badge">⭐ ${item.tag}</span>` : ''}
       </div>
-      <p>${item.desc}</p>
-      ${item.comment ? `<p style="font-size: 0.9em; color: #555; margin-top: 6px;">💬 "${item.comment}"</p>` : ''}
-      ${item.tag ? `<span class="badge">⭐ ${item.tag}</span>` : ''}
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 // 🎲 오늘 뭐 먹지? 랜덤 추천 기능
@@ -125,9 +197,17 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
   renderRestaurants(initialData, "🔥 인기 맛집 (ERICA 반경 3km)");
 
-  // 카테고리 버튼 영역에 '🎲 오늘 뭐 먹지?' 버튼 자동 생성
+  // 카테고리 버튼 영역에 '❤️ 내 찜 목록' 및 '🎲 오늘 뭐 먹지?' 버튼 자동 생성
   const catContainer = document.querySelector('.category-buttons');
   if (catContainer) {
+    const favBtn = document.createElement('button');
+    favBtn.type = 'button';
+    favBtn.id = 'favorite-list-btn';
+    favBtn.innerText = `❤️ 내 찜 목록 (${getFavorites().length})`;
+    favBtn.style.cssText = 'background-color: #fff0f3; color: #e63946; border: 1.5px solid #e63946; border-radius: 20px; padding: 8px 16px; font-weight: bold; cursor: pointer;';
+    favBtn.addEventListener('click', showFavorites);
+    catContainer.appendChild(favBtn);
+
     const randomBtn = document.createElement('button');
     randomBtn.type = 'button';
     randomBtn.innerText = '🎲 오늘 뭐 먹지?';
