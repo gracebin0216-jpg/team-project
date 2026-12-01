@@ -15,6 +15,22 @@
 <img width="1430" height="734" alt="스크린샷 2026-12-01 150208" src="https://github.com/user-attachments/assets/d7212819-ac3c-4b4b-abf8-bcf8e8dcf61a" />
 - 한식, 중식, 일식 등 카테고리별로 캠퍼스 주변 식당을 조회할 수 있고, 각 식당의 평점(★)과 대표 메뉴, 학생 한줄평을 제공합니다.
 
+- 
+
+### <메뉴 화면>
+<img width="524" height="370" alt="image" src="https://github.com/user-attachments/assets/90670363-e925-48ac-a0be-53909666ebbf" />
+
+메뉴 보기를 클릭하면 학생 한줄평, 찜하기 기능 등을 확인할 수 있습니다.
+
+
+
+
+
+
+
+<img width="704" height="331" alt="image" src="https://github.com/user-attachments/assets/a76e8254-634a-4388-aba9-22cdb2d0c366" />
+
+사용자가 직접 한줄평 남길 수 있고 다른 유저들이 다른 사용자의 의견을 볼 수 있습니다.
 
 
 
