@@ -84,7 +84,6 @@ const restaurants = {
   ]
 };
 
-// ❤️ localStorage 찜 목록 관리
 const FAVORITES_KEY = 'campus_hankki_favorites';
 let currentItems = [];
 let currentTitle = '';
@@ -116,7 +115,6 @@ function toggleFavorite(name) {
   }
   saveFavorites(favs);
 
-  // 현재 '내 찜 목록' 화면을 보고 있다면 목록을 즉시 갱신
   if (currentTitle.startsWith('❤️ 내 찜 목록')) {
     showFavorites();
   } else {
@@ -140,6 +138,26 @@ function showFavorites() {
   renderRestaurants(favPlaces, `❤️ 내 찜 목록 (${favPlaces.length}곳)`);
 }
 
+// 📋 전체 맛집 보기
+function showAllRestaurants() {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  const allPlaces = Object.values(restaurants).flat();
+  renderRestaurants(allPlaces, `📋 전체 맛집 목록 (${allPlaces.length}곳)`);
+}
+
+// ⭐ 별점 높은 순 정렬
+function sortByRatingDesc() {
+  const baseList = (currentItems && currentItems.length > 0)
+    ? [...currentItems]
+    : Object.values(restaurants).flat();
+
+  const sorted = baseList.sort((a, b) => parseFloat(b.rating || 0) - parseFloat(a.rating || 0));
+  const nextTitle = currentTitle.includes('(별점순)')
+    ? currentTitle
+    : `${currentTitle || '맛집 목록'} (별점순)`;
+  renderRestaurants(sorted, nextTitle, false);
+}
+
 function renderRestaurants(items, title, isRandom = false) {
   currentItems = items;
   currentTitle = title;
@@ -147,6 +165,7 @@ function renderRestaurants(items, title, isRandom = false) {
 
   const container = document.getElementById('restaurant-list');
   const titleElem = document.getElementById('section-title');
+  if (!container || !titleElem) return;
   titleElem.innerText = title;
 
   if (!items || items.length === 0) {
@@ -160,6 +179,7 @@ function renderRestaurants(items, title, isRandom = false) {
   container.innerHTML = items.map(item => {
     const liked = isFavorite(item.name);
     const safeName = item.name.replace(/'/g, "\\'");
+    const menuUrl = `menu.html?name=${encodeURIComponent(item.name)}`;
     return `
       <div class="place-card" style="${isRandom ? 'border: 2px solid #ff6b35; background-color: #fff9f5; box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);' : ''}">
         ${isRandom ? `<div style="color: #ff6b35; font-weight: bold; font-size: 0.85em; margin-bottom: 6px;">🎉 오늘의 운명 메뉴 당첨!</div>` : ''}
@@ -174,13 +194,15 @@ function renderRestaurants(items, title, isRandom = false) {
         </div>
         <p>${item.desc}</p>
         ${item.comment ? `<p style="font-size: 0.9em; color: #555; margin-top: 6px;">💬 "${item.comment}"</p>` : ''}
-        ${item.tag ? `<span class="badge">⭐ ${item.tag}</span>` : ''}
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px;">
+          ${item.tag ? `<span class="badge">⭐ ${item.tag}</span>` : '<span></span>'}
+          <a href="${menuUrl}" style="background-color: #1e3a8a; color: white; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 0.85em; font-weight: bold;">🍽️ 메뉴 보기</a>
+        </div>
       </div>
     `;
   }).join('');
 }
 
-// 🎲 오늘 뭐 먹지? 랜덤 추천 기능
 function pickRandomRestaurant() {
   document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
   const allPlaces = Object.values(restaurants).flat();
@@ -189,6 +211,9 @@ function pickRandomRestaurant() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const listContainer = document.getElementById('restaurant-list');
+  if (!listContainer) return;
+
   const initialData = [
     restaurants.korean[0],
     restaurants.chinese[0],
@@ -197,21 +222,34 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
   renderRestaurants(initialData, "🔥 인기 맛집 (ERICA 반경 3km)");
 
-  // 카테고리 버튼 영역에 '❤️ 내 찜 목록' 및 '🎲 오늘 뭐 먹지?' 버튼 자동 생성
   const catContainer = document.querySelector('.category-buttons');
   if (catContainer) {
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.innerText = '📋 전체 보기';
+    allBtn.style.cssText = 'background-color: #eef2ff; color: #1e3a8a; border: 1.5px solid #1e3a8a; border-radius: 20px; padding: 8px 14px; font-weight: bold; cursor: pointer;';
+    allBtn.addEventListener('click', showAllRestaurants);
+    catContainer.appendChild(allBtn);
+
+    const sortBtn = document.createElement('button');
+    sortBtn.type = 'button';
+    sortBtn.innerText = '⭐ 별점순';
+    sortBtn.style.cssText = 'background-color: #fff8e1; color: #d97706; border: 1.5px solid #f59e0b; border-radius: 20px; padding: 8px 14px; font-weight: bold; cursor: pointer;';
+    sortBtn.addEventListener('click', sortByRatingDesc);
+    catContainer.appendChild(sortBtn);
+
     const favBtn = document.createElement('button');
     favBtn.type = 'button';
     favBtn.id = 'favorite-list-btn';
     favBtn.innerText = `❤️ 내 찜 목록 (${getFavorites().length})`;
-    favBtn.style.cssText = 'background-color: #fff0f3; color: #e63946; border: 1.5px solid #e63946; border-radius: 20px; padding: 8px 16px; font-weight: bold; cursor: pointer;';
+    favBtn.style.cssText = 'background-color: #fff0f3; color: #e63946; border: 1.5px solid #e63946; border-radius: 20px; padding: 8px 14px; font-weight: bold; cursor: pointer;';
     favBtn.addEventListener('click', showFavorites);
     catContainer.appendChild(favBtn);
 
     const randomBtn = document.createElement('button');
     randomBtn.type = 'button';
     randomBtn.innerText = '🎲 오늘 뭐 먹지?';
-    randomBtn.style.cssText = 'background-color: #ff6b35; color: #fff; border: none; border-radius: 20px; padding: 8px 16px; font-weight: bold; cursor: pointer;';
+    randomBtn.style.cssText = 'background-color: #ff6b35; color: #fff; border: none; border-radius: 20px; padding: 8px 14px; font-weight: bold; cursor: pointer;';
     randomBtn.addEventListener('click', pickRandomRestaurant);
     catContainer.appendChild(randomBtn);
   }
@@ -252,7 +290,11 @@ function performSearch() {
   renderRestaurants(results, `🔍 '${query}' 검색 결과`);
 }
 
-document.getElementById('search-btn').addEventListener('click', performSearch);
-document.getElementById('search-input').addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') performSearch();
-});
+const searchBtn = document.getElementById('search-btn');
+const searchInput = document.getElementById('search-input');
+if (searchBtn) searchBtn.addEventListener('click', performSearch);
+if (searchInput) {
+  searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') performSearch();
+  });
+}
