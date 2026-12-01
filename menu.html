@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>식당 상세 정보 - 캠퍼스 한끼</title>
+  <style>
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding: 0;
+      color: #222;
+    }
+    header {
+      background-color: #1e3a8a;
+      color: white;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+    .back-btn {
+      background-color: white;
+      color: #1e3a8a;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .container {
+      max-width: 720px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+    .detail-card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 16px;
+    }
+    .title-row h2 {
+      margin: 0;
+      font-size: 1.6rem;
+    }
+    .rating-badge {
+      background: #fff8e1;
+      color: #ff9800;
+      font-weight: bold;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+    .desc-text {
+      color: #555;
+      margin: 14px 0 8px;
+      font-size: 1.05rem;
+    }
+    .tag-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-weight: bold;
+      font-size: 0.85rem;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-top: 6px;
+    }
+    .comment-box {
+      background: #f1f5f9;
+      padding: 14px 16px;
+      border-radius: 10px;
+      color: #334155;
+      margin: 18px 0;
+      font-size: 0.95rem;
+    }
+    .kakao-box {
+      background: #fffdf0;
+      border: 1.5px solid #fee500;
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 20px;
+    }
+    .kakao-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      color: #191919;
+    }
+    .kakao-box p {
+      margin: 0 0 14px;
+      font-size: 0.92rem;
+      color: #555;
+      line-height: 1.5;
+    }
+    .btn-kakao {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      background-color: #fee500;
+      color: #191919;
+      text-align: center;
+      text-decoration: none;
+      font-weight: bold;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+    .btn-kakao:hover {
+      background-color: #fada0a;
+    }
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-fav {
+      background: #fff0f3;
+      color: #e63946;
+      border: 1.5px solid #e63946;
+    }
+    .btn-fav.active {
+      background: #e63946;
+      color: white;
+    }
+    .btn-home {
+      background: #1e3a8a;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍽️ 캠퍼스 한끼 · 식당 상세</h1>
+    <a href="index.html" class="back-btn">← 목록으로 돌아가기</a>
+  </header>
+
+  <div class="container">
+    <div class="detail-card" id="detail-content">
+      <p>식당 정보를 불러오는 중입니다...</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const targetName = params.get('name');
+      const container = document.getElementById('detail-content');
+
+      if (!targetName || typeof restaurants === 'undefined') {
+        container.innerHTML = `
+          <h2>식당을 찾을 수 없습니다.</h2>
+          <p>첫 화면에서 식당의 '메뉴 보기' 버튼을 눌러 이동해 주세요.</p>
+          <div class="action-row">
+            <a href="index.html" class="btn btn-home">← 첫 화면으로 돌아가기</a>
+          </div>
+        `;
+        return;
+      }
+
+      const allPlaces = Object.values(restaurants).flat();
+      const place = allPlaces.find(p => p.name === targetName);
+
+      if (!place) {
+        container.innerHTML = `
+          <h2>'${targetName}' 정보를 찾을 수 없습니다.</h2>
+          <div class="action-row">
+            <a href="index.html" class="btn btn-home">← 첫 화면으로 돌아가기</a>
+          </div>
+        `;
+        return;
+      }
+
+      const favs = JSON.parse(localStorage.getItem('campus_hankki_favorites') || '[]');
+      const isLiked = favs.includes(place.name);
+      const kakaoQuery = encodeURIComponent(`안산 한양대 에리카 ${place.name}`);
+      const kakaoMapUrl = `https://map.kakao.com/link/search/${kakaoQuery}`;
+
+      container.innerHTML = `
+        <div class="title-row">
+          <h2>${place.name}</h2>
+          <span class="rating-badge">★ ${place.rating || '4.5'}</span>
+        </div>
+        <p class="desc-text">${place.desc}</p>
+        ${place.tag ? `<span class="tag-badge">⭐ ${place.tag}</span>` : ''}
+        ${place.comment ? `<div class="comment-box">💬 <strong>학생 한줄평:</strong> "${place.comment}"</div>` : ''}
+
+        <div class="kakao-box">
+          <h3>🗺️ 카카오맵 실제 매장 정보 연동</h3>
+          <p>정확한 최신 메뉴판, 가격, 영업시간, 실제 방문자 리뷰 및 도보 길찾기는 카카오맵에서 바로 확인할 수 있습니다.</p>
+          <a href="${kakaoMapUrl}" target="_blank" rel="noopener noreferrer" class="btn-kakao">
+            📍 카카오맵에서 '${place.name}' 실제 메뉴·위치 보기
+          </a>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="detail-fav-btn" class="btn btn-fav ${isLiked ? 'active' : ''}">
+            ${isLiked ? '♥ 찜 완료 (내 찜 목록에 저장됨)' : '♡ 이 식당 찜하기'}
+          </button>
+          <a href="index.html" class="btn btn-home">← 첫 화면으로</a>
+        </div>
+      `;
+
+      document.getElementById('detail-fav-btn').addEventListener('click', () => {
+        let currentFavs = JSON.parse(localStorage.getItem('campus_hankki_favorites') || '[]');
+        const btn = document.getElementById('detail-fav-btn');
+        if (currentFavs.includes(place.name)) {
+          currentFavs = currentFavs.filter(n => n !== place.name);
+          btn.classList.remove('active');
+          btn.innerText = '♡ 이 식당 찜하기';
+        } else {
+          currentFavs.push(place.name);
+          btn.classList.add('active');
+          btn.innerText = '♥ 찜 완료 (내 찜 목록에 저장됨)';
+        }
+        localStorage.setItem('campus_hankki_favorites', JSON.stringify(currentFavs));
+      });
+    });
+  </script>
+</body>
+</html>
