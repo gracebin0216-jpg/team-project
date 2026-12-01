@@ -205,9 +205,25 @@
     .review-meta {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 0.85rem;
       color: #64748b;
       margin-bottom: 4px;
+    }
+    .btn-delete-review {
+      background: none;
+      border: 1px solid #cbd5e1;
+      color: #64748b;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .btn-delete-review:hover {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #fca5a5;
     }
     .review-text {
       margin: 0;
@@ -253,6 +269,19 @@
       localStorage.setItem(REVIEWS_KEY, JSON.stringify(all));
     }
 
+    function deleteReviewForPlace(placeName, index) {
+      let all = {};
+      try {
+        all = JSON.parse(localStorage.getItem(REVIEWS_KEY)) || {};
+      } catch (e) {
+        all = {};
+      }
+      if (!all[placeName]) return;
+      all[placeName].splice(index, 1);
+      localStorage.setItem(REVIEWS_KEY, JSON.stringify(all));
+      renderReviews(placeName);
+    }
+
     function renderReviews(placeName) {
       const listEl = document.getElementById('user-review-list');
       if (!listEl) return;
@@ -261,11 +290,15 @@
         listEl.innerHTML = `<li style="color:#888; font-size:0.9rem; padding:8px 0;">아직 등록된 학생 한줄평이 없습니다. 첫 후기를 남겨보세요!</li>`;
         return;
       }
-      listEl.innerHTML = reviews.map(r => `
+      const safeName = placeName.replace(/'/g, "\\'");
+      listEl.innerHTML = reviews.map((r, idx) => `
         <li class="review-item">
           <div class="review-meta">
             <span><strong>${r.writer || 'ERICA 학생'}</strong> · <span style="color:#f59e0b; font-weight:bold;">★ ${r.score}</span></span>
-            <span>${r.date}</span>
+            <span>
+              ${r.date}
+              <button type="button" class="btn-delete-review" onclick="deleteReviewForPlace('${safeName}', ${idx})">삭제</button>
+            </span>
           </div>
           <p class="review-text">${r.text}</p>
         </li>
@@ -277,118 +310,4 @@
       const targetName = params.get('name');
       const container = document.getElementById('detail-content');
 
-      if (!targetName || typeof restaurants === 'undefined') {
-        container.innerHTML = `
-          <h2>식당을 찾을 수 없습니다.</h2>
-          <p>첫 화면에서 식당의 '메뉴 보기' 버튼을 눌러 이동해 주세요.</p>
-          <div class="action-row">
-            <a href="index.html" class="btn btn-home">← 첫 화면으로 돌아가기</a>
-          </div>
-        `;
-        return;
-      }
-
-      const allPlaces = Object.values(restaurants).flat();
-      const place = allPlaces.find(p => p.name === targetName);
-
-      if (!place) {
-        container.innerHTML = `
-          <h2>'${targetName}' 정보를 찾을 수 없습니다.</h2>
-          <div class="action-row">
-            <a href="index.html" class="btn btn-home">← 첫 화면으로 돌아가기</a>
-          </div>
-        `;
-        return;
-      }
-
-      const favs = JSON.parse(localStorage.getItem('campus_hankki_favorites') || '[]');
-      const isLiked = favs.includes(place.name);
-      const kakaoQuery = encodeURIComponent(place.name);
-      const kakaoMapUrl = `https://map.kakao.com/link/search/${kakaoQuery}`;
-
-      container.innerHTML = `
-        <div class="title-row">
-          <h2>${place.name}</h2>
-          <span class="rating-badge">★ ${place.rating || '4.5'}</span>
-        </div>
-        <p class="desc-text">${place.desc}</p>
-        ${place.tag ? `<span class="tag-badge">⭐ ${place.tag}</span>` : ''}
-        ${place.comment ? `<div class="comment-box">💬 <strong>기본 한줄평:</strong> "${place.comment}"</div>` : ''}
-
-        <div class="kakao-box">
-          <h3>🗺️ 카카오맵 실제 매장 정보 연동</h3>
-          <p>정확한 최신 메뉴판, 가격, 영업시간, 실제 방문자 리뷰 및 도보 길찾기는 카카오맵에서 바로 확인할 수 있습니다.</p>
-          <a href="${kakaoMapUrl}" target="_blank" rel="noopener noreferrer" class="btn-kakao">
-            📍 카카오맵에서 '${place.name}' 실제 메뉴·위치 보기
-          </a>
-        </div>
-
-        <div class="action-row">
-          <button type="button" id="detail-fav-btn" class="btn btn-fav ${isLiked ? 'active' : ''}">
-            ${isLiked ? '♥ 찜 완료 (내 찜 목록에 저장됨)' : '♡ 이 식당 찜하기'}
-          </button>
-          <a href="index.html" class="btn btn-home">← 첫 화면으로</a>
-        </div>
-
-        <div class="review-section">
-          <h3>✍️ 학생 한줄평 직접 남기기</h3>
-          <form class="review-form" id="review-form">
-            <div class="review-form-row">
-              <input type="text" id="review-writer" placeholder="닉네임 (예: 에리카학우)" maxlength="15" />
-              <select id="review-score">
-                <option value="5.0">★ 5.0</option>
-                <option value="4.8">★ 4.8</option>
-                <option value="4.5" selected>★ 4.5</option>
-                <option value="4.0">★ 4.0</option>
-              </select>
-            </div>
-            <div class="review-form-row">
-              <input type="text" id="review-text" placeholder="이 식당의 맛, 양, 분위기 한줄평을 입력해 주세요!" required />
-              <button type="submit" class="btn-submit-review">등록</button>
-            </div>
-          </form>
-          <ul class="review-list" id="user-review-list"></ul>
-        </div>
-      `;
-
-      document.getElementById('detail-fav-btn').addEventListener('click', () => {
-        let currentFavs = JSON.parse(localStorage.getItem('campus_hankki_favorites') || '[]');
-        const btn = document.getElementById('detail-fav-btn');
-        if (currentFavs.includes(place.name)) {
-          currentFavs = currentFavs.filter(n => n !== place.name);
-          btn.classList.remove('active');
-          btn.innerText = '♡ 이 식당 찜하기';
-        } else {
-          currentFavs.push(place.name);
-          btn.classList.add('active');
-          btn.innerText = '♥ 찜 완료 (내 찜 목록에 저장됨)';
-        }
-        localStorage.setItem('campus_hankki_favorites', JSON.stringify(currentFavs));
-      });
-
-      renderReviews(place.name);
-
-      document.getElementById('review-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const writerInput = document.getElementById('review-writer');
-        const scoreInput = document.getElementById('review-score');
-        const textInput = document.getElementById('review-text');
-        const textVal = textInput.value.trim();
-        if (!textVal) return;
-
-        const now = new Date();
-        const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
-        saveReviewForPlace(place.name, {
-          writer: writerInput.value.trim() || 'ERICA 학생',
-          score: scoreInput.value,
-          text: textVal,
-          date: dateStr
-        });
-
-        textInput.value = '';
-        renderReviews(place.name);
-      });
-    });
-  </script>
-</body>
-</html>
+      if (!targetName
