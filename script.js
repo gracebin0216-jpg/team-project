@@ -84,7 +84,7 @@ const restaurants = {
   ]
 };
 
-function renderRestaurants(items, title) {
+function renderRestaurants(items, title, isRandom = false) {
   const container = document.getElementById('restaurant-list');
   const titleElem = document.getElementById('section-title');
   titleElem.innerText = title;
@@ -95,7 +95,8 @@ function renderRestaurants(items, title) {
   }
 
   container.innerHTML = items.map(item => `
-    <div class="place-card">
+    <div class="place-card" style="${isRandom ? 'border: 2px solid #ff6b35; background-color: #fff9f5; box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);' : ''}">
+      ${isRandom ? `<div style="color: #ff6b35; font-weight: bold; font-size: 0.85em; margin-bottom: 6px;">🎉 오늘의 운명 메뉴 당첨!</div>` : ''}
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <h3>${item.name}</h3>
         ${item.rating ? `<span style="color: #ff9800; font-weight: bold;">★ ${item.rating}</span>` : ''}
@@ -107,6 +108,14 @@ function renderRestaurants(items, title) {
   `).join('');
 }
 
+// 🎲 오늘 뭐 먹지? 랜덤 추천 기능
+function pickRandomRestaurant() {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  const allPlaces = Object.values(restaurants).flat();
+  const randomPlace = allPlaces[Math.floor(Math.random() * allPlaces.length)];
+  renderRestaurants([randomPlace], "🎲 오늘 뭐 먹지? 랜덤 추천 결과!", true);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const initialData = [
     restaurants.korean[0],
@@ -115,6 +124,17 @@ document.addEventListener('DOMContentLoaded', () => {
     restaurants.western[0]
   ];
   renderRestaurants(initialData, "🔥 인기 맛집 (ERICA 반경 3km)");
+
+  // 카테고리 버튼 영역에 '🎲 오늘 뭐 먹지?' 버튼 자동 생성
+  const catContainer = document.querySelector('.category-buttons');
+  if (catContainer) {
+    const randomBtn = document.createElement('button');
+    randomBtn.type = 'button';
+    randomBtn.innerText = '🎲 오늘 뭐 먹지?';
+    randomBtn.style.cssText = 'background-color: #ff6b35; color: #fff; border: none; border-radius: 20px; padding: 8px 16px; font-weight: bold; cursor: pointer;';
+    randomBtn.addEventListener('click', pickRandomRestaurant);
+    catContainer.appendChild(randomBtn);
+  }
 });
 
 document.querySelectorAll('.cat-btn').forEach(btn => {
