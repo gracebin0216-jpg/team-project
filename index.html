@@ -1,1 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>캠퍼스 한끼</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+  <header>
+    <div class="logo">🍴 캠퍼스 한끼</div>
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="식당 이름이나 메뉴를 입력하세요">
+      <button id="search-btn">검색</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="category-section">
+      <h2>🍴 어떤 음식이 먹고 싶나요?</h2>
+      <div class="category-buttons">
+        <button class="cat-btn" data-category="korean">🍚 한식</button>
+        <button class="cat-btn" data-category="chinese">🥢 중식</button>
+        <button class="cat-btn" data-category="japanese">🍣 일식</button>
+        <button class="cat-btn" data-category="western">🍝 양식</button>
+        <button class="cat-btn" data-category="cafe">☕ 카페</button>
+        <button class="cat-btn" data-category="chicken">🍗 치킨</button>
+        <button class="cat-btn" data-category="bunsik">🍢 분식</button>
+        <button class="cat-btn" data-category="meat">🥩 고기</button>
+      </div>
+    </section>
+
+    <section class="restaurant-section">
+      <h2 id="section-title">🔥 인기 맛집 (ERICA 반경 3km)</h2>
+      <div id="restaurant-list" class="grid-container"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>한양대학교 ERICA 주변 맛집 추천 서비스</p>
+    <p class="brand">CAMPUS HANKKI</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
