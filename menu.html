@@ -303,7 +303,7 @@
 
       const favs = JSON.parse(localStorage.getItem('campus_hankki_favorites') || '[]');
       const isLiked = favs.includes(place.name);
-      const kakaoQuery = encodeURIComponent(`안산 한양대 에리카 ${place.name}`);
+      const kakaoQuery = encodeURIComponent(place.name);
       const kakaoMapUrl = `https://map.kakao.com/link/search/${kakaoQuery}`;
 
       container.innerHTML = `
